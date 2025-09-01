@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tradovate Multi-Account Trading System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">Tradovate Multi-Account Trading System</h1>
+                <div class="header-controls">
+                    <div class="connection-status">
+                        <span class="status-dot connected"></span>
+                        <span class="status-text">Connected to Tradovate</span>
+                    </div>
+                    <button class="btn btn--outline emergency-stop" id="flattenAllBtn">
+                        <span>⚠️</span> Flatten All
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="accounts">Accounts</button>
+            <button class="tab-btn" data-tab="trading">Trading</button>
+            <button class="tab-btn" data-tab="positions">Positions</button>
+            <button class="tab-btn" data-tab="history">History</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Accounts Tab -->
+            <div class="tab-content active" id="accounts-tab">
+                <div class="accounts-grid">
+                    <div class="accounts-overview">
+                        <h2>Account Overview</h2>
+                        <div class="overview-stats">
+                            <div class="stat-card">
+                                <div class="stat-label">Total Equity</div>
+                                <div class="stat-value" id="totalEquity">$151,580</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Total P&L</div>
+                                <div class="stat-value profit" id="totalPL">+$900</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Connected Accounts</div>
+                                <div class="stat-value" id="connectedCount">3/4</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accounts-list">
+                        <div class="accounts-header">
+                            <h3>Trading Accounts</h3>
+                            <button class="btn btn--sm btn--primary" id="refreshAccountsBtn">Refresh</button>
+                        </div>
+                        <div class="accounts-container" id="accountsContainer">
+                            <!-- Account cards will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trading Tab -->
+            <div class="tab-content" id="trading-tab">
+                <div class="trading-layout">
+                    <div class="trading-panel">
+                        <div class="trading-header">
+                            <h2>Trade Entry</h2>
+                            <div class="master-account-indicator">
+                                Master: <span id="masterAccountName">Personal Trading Account</span>
+                            </div>
+                        </div>
+
+                        <div class="instruments-panel">
+                            <h3>Market Prices</h3>
+                            <div class="instruments-grid" id="instrumentsGrid">
+                                <!-- Instruments will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <form class="trade-form" id="tradeForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Instrument</label>
+                                    <select class="form-control" id="symbolSelect">
+                                        <option value="ES">ES - E-mini S&P 500</option>
+                                        <option value="NQ">NQ - E-mini Nasdaq 100</option>
+                                        <option value="YM">YM - Mini Dow Jones</option>
+                                        <option value="RTY">RTY - E-mini Russell 2000</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Direction</label>
+                                    <select class="form-control" id="directionSelect">
+                                        <option value="Buy">Buy (Long)</option>
+                                        <option value="Sell">Sell (Short)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" class="form-control" id="quantityInput" value="2" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Order Type</label>
+                                    <select class="form-control" id="orderTypeSelect">
+                                        <option value="Market">Market</option>
+                                        <option value="Limit">Limit</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row" id="limitPriceRow" style="display: none;">
+                                <div class="form-group">
+                                    <label class="form-label">Limit Price</label>
+                                    <input type="number" class="form-control" id="limitPriceInput" step="0.25">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Stop Loss (Optional)</label>
+                                    <input type="number" class="form-control" id="stopLossInput" step="0.25">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Take Profit (Optional)</label>
+                                    <input type="number" class="form-control" id="takeProfitInput" step="0.25">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn--primary btn--full-width">Calculate Trade Distribution</button>
+                        </form>
+                    </div>
+
+                    <div class="distribution-panel">
+                        <h3>Trade Distribution Preview</h3>
+                        <div class="distribution-content" id="distributionContent">
+                            <div class="empty-state">
+                                Fill out the trade form to see distribution preview
+                            </div>
+                        </div>
+                        <div class="distribution-actions" id="distributionActions" style="display: none;">
+                            <button class="btn btn--secondary" id="cancelTradeBtn">Cancel</button>
+                            <button class="btn btn--primary" id="executeTradeBtn">Execute Trades</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Positions Tab -->
+            <div class="tab-content" id="positions-tab">
+                <div class="positions-header">
+                    <h2>Open Positions</h2>
+                    <div class="positions-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Total Unrealized P&L:</span>
+                            <span class="summary-value profit" id="totalUnrealizedPL">+$1,380</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Open Positions:</span>
+                            <span class="summary-value" id="openPositionsCount">2</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="positions-table" id="positionsTable">
+                    <!-- Positions will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div class="tab-content" id="history-tab">
+                <div class="history-header">
+                    <h2>Trade History</h2>
+                    <div class="history-filters">
+                        <select class="form-control" id="historyAccountFilter">
+                            <option value="">All Accounts</option>
+                            <option value="TDV001">Personal Trading Account</option>
+                            <option value="APEX001">Apex Funded Account 1</option>
+                            <option value="APEX002">Apex Funded Account 2</option>
+                        </select>
+                        <select class="form-control" id="historySymbolFilter">
+                            <option value="">All Symbols</option>
+                            <option value="ES">ES</option>
+                            <option value="NQ">NQ</option>
+                            <option value="YM">YM</option>
+                            <option value="RTY">RTY</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="history-table" id="historyTable">
+                    <!-- History will be populated by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Trade Confirmation Modal -->
+    <div class="modal hidden" id="tradeConfirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Trade Execution</h3>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" id="modalCancelBtn">Cancel</button>
+                <button class="btn btn--primary" id="modalConfirmBtn">Confirm & Execute</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
